@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{{ mode }} Task — TaskFlow{% endblock %}
+
+{% block content %}
+<main class="auth-page">
+  <div class="auth-card" style="max-width: 500px;">
+    <h1>{{ mode }} Task</h1>
+    <p class="auth-subtitle">Update task details, priority, and due date.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          {% if field.field.widget.input_type == "checkbox" %}
+            <label class="form-checkbox-row" for="{{ field.id_for_label }}">
+              {{ field }}
+              <span>{{ field.label }}</span>
+            </label>
+          {% else %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          {% endif %}
+          {% if field.errors %}
+            <ul class="error-list">
+              {% for error in field.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div style="display: flex; gap: 0.6rem; margin-top: 1.25rem;">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+{% endblock %}

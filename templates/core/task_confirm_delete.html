@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Task — TaskFlow{% endblock %}
+
+{% block content %}
+<main class="auth-page">
+  <div class="auth-card">
+    <h1>Delete Task</h1>
+    <p class="auth-subtitle">
+      Confirm deletion of <strong>"{{ task.title }}"</strong>. This cannot be undone.
+    </p>
+
+    <form method="post" style="display: flex; gap: 0.6rem;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Delete</button>
+      <a href="{% url 'dashboard' %}" class="btn btn-outline">Cancel</a>
+    </form>
+  </div>
+</main>
+{% endblock %}

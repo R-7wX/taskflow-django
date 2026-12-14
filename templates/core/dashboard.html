@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Workspace — TaskFlow{% endblock %}
+
+{% block shell %}
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <div>
+      <div class="sidebar-brand">
+        <a class="brand" href="{% url 'dashboard' %}">
+          <img src="{% static 'img/logo.svg' %}" alt="TaskFlow" width="24" height="24" style="border-radius: 6px;">
+          <span>TaskFlow</span>
+        </a>
+        <a href="{% url 'task_create' %}" class="btn btn-primary btn-sm">+ New</a>
+      </div>
+
+      <div class="sidebar-section-label">Views</div>
+      <nav>
+        <a href="{% url 'dashboard' %}?status=all" class="sidebar-link {% if status_filter == 'all' %}active{% endif %}">
+          <span>All Tasks</span>
+          <span class="sidebar-count">{{ total_count }}</span>
+        </a>
+        <a href="{% url 'dashboard' %}?status=today" class="sidebar-link {% if status_filter == 'today' %}active{% endif %}">
+          <span>Today &amp; Overdue</span>
+          <span class="sidebar-count">{{ today_count|add:overdue_count }}</span>
+        </a>
+        <a href="{% url 'dashboard' %}?status=pending" class="sidebar-link {% if status_filter == 'pending' %}active{% endif %}">
+          <span>Open</span>
+          <span class="sidebar-count">{{ pending_count }}</span>
+        </a>
+        <a href="{% url 'dashboard' %}?status=high" class="sidebar-link {% if status_filter == 'high' %}active{% endif %}">
+          <span>High Priority</span>
+          <span class="sidebar-count">{{ high_count }}</span>
+        </a>
+        <a href="{% url 'dashboard' %}?status=completed" class="sidebar-link {% if status_filter == 'completed' %}active{% endif %}">
+          <span>Completed</span>
+          <span class="sidebar-count">{{ completed_count }}</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <span class="user-avatar">{{ user.username|slice:":1" }}</span>
+        <span style="overflow: hidden; text-overflow: ellipsis;">{{ user.username }}</span>
+      </div>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="alert {% if message.tags == 'error' %}alert-error{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="view-header">
+      <h1>
+        {% if status_filter == 'today' %}Today &amp; Overdue
+        {% elif status_filter == 'pending' %}Open Tasks
+        {% elif status_filter == 'high' %}High Priority
+        {% elif status_filter == 'completed' %}Completed
+        {% else %}All Tasks
+        {% endif %}
+      </h1>
+
+      <div class="view-toolbar">
+        <form method="get" action="{% url 'dashboard' %}" class="view-toolbar">
+          <input type="hidden" name="status" value="{{ status_filter }}">
+          <select name="priority" class="input-compact" onchange="this.form.submit()" aria-label="Filter by priority">
+            <option value="all" {% if priority_filter == 'all' %}selected{% endif %}>All priorities</option>
+            <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+            <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+            <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+          </select>
+          <input
+            type="text"
+            name="q"
+            id="search-input"
+            value="{{ query }}"
+            placeholder="Search tasks... (/)"
+            class="input-compact"
+          >
+          {% if query or priority_filter != 'all' %}
+            <a href="{% url 'dashboard' %}?status={{ status_filter }}" class="btn btn-ghost btn-sm">Reset</a>
+          {% endif %}
+        </form>
+
+        {% if completed_count > 0 %}
+          <form method="post" action="{% url 'task_clear_completed' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-sm">Clear completed</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'task_quick_add' %}" class="quick-add-box">
+      {% csrf_token %}
+      <input
+        type="text"
+        name="title"
+        id="quick-add-input"
+        placeholder="Add a task... (Press N)"
+        maxlength="200"
+        required
+      >
+      <input type="date" name="due_date" aria-label="Due date">
+      <select name="priority" aria-label="Task priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Add task</button>
+    </form>
+
+    {% if tasks %}
+      <div class="task-rows">
+        {% for task in tasks %}
+          <div class="task-row {% if task.is_completed %}completed{% endif %}">
+            <div class="task-row-left">
+              <form method="post" action="{% url 'task_toggle' task.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button
+                  type="submit"
+                  class="circle-check prio-{{ task.priority }} {% if task.is_completed %}checked{% endif %}"
+                  title="Toggle completion"
+                  aria-label="Toggle {{ task.title }}"
+                >
+                  {% if task.is_completed %}&#10003;{% endif %}
+                </button>
+              </form>
+              <div>
+                <div class="task-row-title">{{ task.title }}</div>
+                {% if task.description %}
+                  <div class="task-row-desc">{{ task.description }}</div>
+                {% endif %}
+                <div class="task-row-meta">
+                  <span class="prio-label {{ task.priority }}">{{ task.get_priority_display }}</span>
+                  {% if task.due_date %}
+                    {% if not task.is_completed and task.due_date < today %}
+                      <span class="due-text overdue">Overdue &middot; {{ task.due_date }}</span>
+                    {% elif not task.is_completed and task.due_date == today %}
+                      <span class="due-text today">Today</span>
+                    {% else %}
+                      <span class="due-text">{{ task.due_date }}</span>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            <div class="task-row-actions">
+              <a href="{% url 'task_update' task.pk %}" class="btn btn-ghost btn-sm">Edit</a>
+              <a href="{% url 'task_delete' task.pk %}" class="btn btn-ghost btn-sm" style="color: var(--danger);">Delete</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-workspace">
+        <p style="margin-bottom: 0.75rem;">No tasks in this view.</p>
+        <a href="{% url 'task_create' %}" class="btn btn-outline btn-sm">+ Create a task</a>
+      </div>
+    {% endif %}
+  </main>
+</div>
+
+<script>
+  document.addEventListener("keydown", function (e) {
+    const tag = document.activeElement.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key === "/") {
+      e.preventDefault();
+      document.getElementById("search-input").focus();
+    } else if (e.key.toLowerCase() === "n") {
+      e.preventDefault();
+      document.getElementById("quick-add-input").focus();
+    }
+  });
+</script>
+{% endblock %}

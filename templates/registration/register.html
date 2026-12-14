@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Sign up — TaskFlow{% endblock %}
+
+{% block content %}
+<main class="auth-page">
+  <div class="auth-card">
+    <h1>Create your account</h1>
+    <p class="auth-subtitle">Set up a personal workspace for your tasks.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}
+            <div class="help-text">{{ field.help_text|safe }}</div>
+          {% endif %}
+          {% if field.errors %}
+            <ul class="error-list">
+              {% for error in field.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.4rem;">Create account</button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a href="{% url 'login' %}">Log in</a>
+    </p>
+  </div>
+</main>
+{% endblock %}

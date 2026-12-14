@@ -1,0 +1,33 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TaskFlow{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  {% block shell %}
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="{% url 'home' %}">
+          <img src="{% static 'img/logo.svg' %}" alt="TaskFlow" width="24" height="24" style="border-radius: 6px;">
+          <span>TaskFlow</span>
+        </a>
+        <div class="header-actions">
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn btn-outline btn-sm">Open Workspace</a>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Log in</a>
+            <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Start for free</a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    {% block content %}{% endblock %}
+  {% endblock %}
+</body>
+</html>

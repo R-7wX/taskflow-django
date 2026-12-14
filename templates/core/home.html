@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}TaskFlow — Organize your work and life{% endblock %}
+
+{% block content %}
+<main class="container">
+  <section class="landing-hero">
+    <h1>Organize your work and life, finally.</h1>
+    <p>
+      Manage daily tasks, set clear priorities, and track upcoming deadlines
+      in one structured workspace designed for focused execution.
+    </p>
+    <div class="hero-cta">
+      <a href="{% url 'register' %}" class="btn btn-primary">Start for free</a>
+      <a href="{% url 'login' %}" class="btn btn-outline">Log in to workspace</a>
+    </div>
+  </section>
+
+  <section class="app-showcase" aria-label="Application preview">
+    <div class="showcase-chrome">
+      <div class="chrome-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <span>app.taskflow / dashboard</span>
+    </div>
+    <div class="showcase-body">
+      <aside class="showcase-sidebar">
+        <div class="showcase-nav-item active">
+          <span>All Tasks</span>
+          <span>4</span>
+        </div>
+        <div class="showcase-nav-item">
+          <span>Today</span>
+          <span>2</span>
+        </div>
+        <div class="showcase-nav-item">
+          <span>High Priority</span>
+          <span>1</span>
+        </div>
+        <div class="showcase-nav-item">
+          <span>Completed</span>
+          <span>1</span>
+        </div>
+      </aside>
+      <div class="showcase-main">
+        <h2>Today</h2>
+        <div class="showcase-row">
+          <div class="showcase-row-left">
+            <button type="button" class="circle-check prio-high" onclick="togglePreview(this)" aria-label="Toggle task"></button>
+            <span>Finalize Django models and database migrations</span>
+          </div>
+          <span class="due-text today">Today</span>
+        </div>
+        <div class="showcase-row">
+          <div class="showcase-row-left">
+            <button type="button" class="circle-check prio-medium" onclick="togglePreview(this)" aria-label="Toggle task"></button>
+            <span>Write unit tests for authentication and permissions</span>
+          </div>
+          <span class="due-text">Tomorrow</span>
+        </div>
+        <div class="showcase-row">
+          <div class="showcase-row-left">
+            <button type="button" class="circle-check prio-low" onclick="togglePreview(this)" aria-label="Toggle task"></button>
+            <span>Update README setup documentation</span>
+          </div>
+          <span class="due-text">Dec 18</span>
+        </div>
+        <div class="showcase-row" style="border-bottom: none;">
+          <div class="showcase-row-left">
+            <button type="button" class="circle-check checked" onclick="togglePreview(this)" aria-label="Toggle task">&#10003;</button>
+            <span style="text-decoration: line-through; color: var(--muted);">Set up virtual environment and SQLite database</span>
+          </div>
+          <span class="due-text">Done</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="capabilities">
+    <div class="cap-item">
+      <h3>Fast task capture</h3>
+      <p>Add tasks inline with priority levels and due dates directly from your workspace without leaving the list.</p>
+    </div>
+    <div class="cap-item">
+      <h3>Focused views</h3>
+      <p>Switch between All Tasks, Today &amp; Overdue, High Priority, and Completed views with instant search.</p>
+    </div>
+    <div class="cap-item">
+      <h3>Private by default</h3>
+      <p>Every workspace is private to your account, keeping your personal tasks and schedules secure.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>TaskFlow</span>
+    <span>Personal Task Management</span>
+  </div>
+</footer>
+
+<script>
+  function togglePreview(btn) {
+    btn.classList.toggle("checked");
+    const row = btn.closest(".showcase-row");
+    const label = row.querySelector("span");
+    if (btn.classList.contains("checked")) {
+      btn.innerHTML = "&#10003;";
+      label.style.textDecoration = "line-through";
+      label.style.color = "var(--muted)";
+    } else {
+      btn.innerHTML = "";
+      label.style.textDecoration = "none";
+      label.style.color = "";
+    }
+  }
+</script>
+{% endblock %}
